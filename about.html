@@ -133,21 +133,8 @@ dialog.print {
   margin: auto;
   width: min(460px, 86vw, 95vh);
   padding: 16px 16px 50px;
-  cursor: zoom-out;
 }
-dialog.print::backdrop { background: rgb(0 0 0 / 48%); }
-.print-close {
-  position: absolute;
-  bottom: 3px;
-  right: 3px;
-  width: 44px;
-  height: 44px;
-  background: transparent;
-  border: none;
-  color: #333;
-  font: 20px Helvetica, sans-serif;
-  cursor: pointer;
-}
+dialog.print::backdrop { cursor: zoom-out; background: rgb(0 0 0 / 48%); }
 @media (prefers-reduced-motion: no-preference) {
   button.print { transition: transform 180ms ease; }
   button.print:hover { transform: translateY(-2px) rotate(-1deg); }
@@ -227,12 +214,18 @@ dialog.print::backdrop { background: rgb(0 0 0 / 48%); }
 
 <dialog class="print" aria-label="Fritz, Sam and Elian">
   <img src="assets/quilter-doorstep.jpg" alt="Fritz, Sam and Elian at the front door of Quilter" width="1600" height="1060">
-  <button class="print-close" type="button" aria-label="Close photo">×</button>
 </dialog>
 <script>
   const photo = document.querySelector('dialog.print');
   document.querySelector('button.print').addEventListener('click', () => photo.showModal());
-  photo.addEventListener('click', () => photo.close());
+  photo.addEventListener('click', (event) => {
+    if (event.target !== photo) return;
+    const rect = photo.getBoundingClientRect();
+    const { clientX: x, clientY: y } = event;
+    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
+      photo.close();
+    }
+  });
 </script>
 </body>
 </html>

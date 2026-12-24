@@ -103,6 +103,7 @@ body {
 
 /* Small instant print below the sign-off */
 .print {
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   background: #fff;
   border: 0;
@@ -126,6 +127,8 @@ button.print img {
   object-fit: cover;
   object-position: 27% center;
 }
+dialog.print[data-pointer] { outline: none; }
+dialog.print:not([data-pointer]):focus-visible,
 button.print:focus-visible { outline: 2px solid #002fa7; }
 dialog.print {
   position: fixed;
@@ -217,7 +220,11 @@ dialog.print::backdrop { cursor: zoom-out; background: rgb(0 0 0 / 48%); }
 </dialog>
 <script>
   const photo = document.querySelector('dialog.print');
-  document.querySelector('button.print').addEventListener('click', () => photo.showModal());
+  document.querySelector('button.print').addEventListener('click', (event) => {
+    // Keyboard and assistive activation have a click count of zero.
+    photo.toggleAttribute('data-pointer', event.detail > 0);
+    photo.showModal();
+  });
   photo.addEventListener('click', (event) => {
     if (event.target !== photo) return;
     const rect = photo.getBoundingClientRect();
